@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Settings | ContentGenAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <style>
+        .gradient-text {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .card-gradient {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #8b5cf6;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        .model-card {
+            transition: all 0.3s ease;
+        }
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.4);
+        }
+        .model-card.selected {
+            border-color: #8b5cf6;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-white">
+    <div id="vanta-bg" class="fixed inset-0 -z-10 opacity-20"></div>
+    
+    <nav class="border-b border-gray-200 dark:border-gray-800 py-4 px-6 backdrop-blur-md bg-white/90 dark:bg-gray-800/90">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold gradient-text">ContentGenAI</a>
+            <div class="hidden md:flex space-x-8">
+                <a href="dashboard.html" class="hover:text-purple-400 transition">Dashboard</a>
+                <a href="generate.html" class="hover:text-purple-400 transition">Generate</a>
+                <a href="history.html" class="hover:text-purple-400 transition">History</a>
+                <a href="settings.html" class="text-purple-400">Settings</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center">
+                    <span class="text-sm font-medium text-white">JD</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-8 px-6">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold gradient-text">AI Configuration</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-3">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-4">
+                    <nav class="space-y-1">
+                        <a href="#" class="block px-4 py-2 text-purple-400 bg-gray-100 dark:bg-gray-700 rounded-lg">AI Provider</a>
+                        <a href="#" class="block px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">API Keys</a>
+                        <a href="#" class="block px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Generation Settings</a>
+                        <a href="#" class="block px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Account</a>
+                        <a href="#" class="block px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Preferences</a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="lg:col-span-9 space-y-6">
+                <!-- Provider Selection -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h2 class="text-xl font-semibold mb-6 flex items-center">
+                        <i data-feather="cpu" class="w-5 h-5 mr-2"></i>
+                        AI Provider
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="model-card p-4 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer text-center">
+                            <i data-feather="zap" class="w-8 h-8 mx-auto text-purple-500"></i>
+                            <h3 class="font-semibold mt-2">OpenAI</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">GPT models</p>
+                        </div>
+                        <div class="model-card p-4 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer text-center selected">
+                            <i data-feather="box" class="w-8 h-8 mx-auto text-blue-500"></i>
+                            <h3 class="font-semibold mt-2">Google Gemini</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Gemini models</p>
+                        </div>
+                        <div class="model-card p-4 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer text-center">
+                            <i data-feather="server" class="w-8 h-8 mx-auto text-green-500"></i>
+                            <h3 class="font-semibold mt-2">Local</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Self-hosted</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-900/50 rounded-lg p-4 mb-6">
+                        <div class="flex items-start">
+                            <i data-feather="info" class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2 mt-0.5"></i>
+                            <div>
+                                <h4 class="font-medium text-blue-800 dark:text-blue-200">Using Google Gemini</h4>
+                                <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                                    You've selected Google Gemini as your AI provider. Get your API key from 
+                                    <a href="https://aistudio.google.com/" target="_blank" class="underline ml-1">Google AI Studio</a>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">API Key</label>
+                            <div class="relative">
+                                <input type="password" id="gemini-api-key" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="AIza...">
+                                <button id="toggle-api-key" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                    <i data-feather="eye" class="h-4 w-4"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                Get your API key from <a href="https://aistudio.google.com/" target="_blank" class="text-purple-500 hover:text-purple-600">Google AI Studio</a>
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Model</label>
+                            <select id="gemini-model" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="gemini-pro">Gemini Pro (Recommended)</option>
+                                <option value="gemini-pro-vision">Gemini Pro Vision</option>
+                                <option value="gemini-ultra">Gemini Ultra</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mt-6">
+                        <button id="test-connection" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition flex items-center">
+                            <i data-feather="wifi" class="w-4 h-4 mr-2"></i>
+                            Test Connection
+                        </button>
+                        <button id="save-provider-settings" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-medium transition">
+                            Save Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generation Settings -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h2 class="text-xl font-semibold mb-6 flex items-center">
+                        <i data-feather="settings" class="w-5 h-5 mr-2"></i>
+                        Generation Settings
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Default Tone</label>
+                            <select id="default-tone" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="professional">Professional</option>
+                                <option value="casual">Casual</option>
+                                <option value="friendly">Friendly</option>
+                                <option value="formal">Formal</option>
+                                <option value="creative">Creative</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Default Word Count</label>
+                            <input type="number" id="default-word-count" value="1000" min="100" max="5000" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <label for="temperature-slider" class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+                                Creativity Level: <span id="temperature-value" class="font-bold text-purple-600">0.7</span>
+                            </label>
+                            <input type="range" id="temperature-slider" min="0" max="100" value="70" class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer slider">
+                            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                <span>Conservative</span>
+                                <span>Creative</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end mt-6">
+                        <button id="save-generation-settings" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-medium transition">
+                            Save Generation Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Account Settings -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h2 class="text-xl font-semibold mb-6 flex items-center">
+                        <i data-feather="user" class="w-5 h-5 mr-2"></i>
+                        Account Settings
+                    </h2>
+                    
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="w-16 h-16 rounded-full bg-purple-600 flex items-center justify-center">
+                            <span id="profile-initial" class="text-xl font-bold text-white">JD</span>
+                        </div>
+                        <div>
+                            <h3 id="profile-name" class="text-lg font-semibold">John Doe</h3>
+                            <p id="profile-email" class="text-gray-600 dark:text-gray-400">john@example.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="display-name" class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Display Name</label>
+                            <input type="text" id="display-name" value="John Doe" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label for="user-email" class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Email Address</label>
+                            <input type="email" id="user-email" value="john@example.com" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end mt-6">
+                        <button id="save-account-settings" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-medium transition">
+                            Save Account Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Settings -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h2 class="text-xl font-semibold mb-6 flex items-center">
+                        <i data-feather="palette" class="w-5 h-5 mr-2"></i>
+                        Theme Settings
+                    </h2>
+                    
+                    <div class="flex space-x-4">
+                        <button id="theme-light" class="flex items-center space-x-3 px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-600 hover:border-purple-500 transition bg-gray-100 dark:bg-gray-700">
+                            <i data-feather="sun" class="w-5 h-5"></i>
+                            <span>Light Mode</span>
+                        </button>
+                        <button id="theme-dark" class="flex items-center space-x-3 px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-600 hover:border-purple-500 transition bg-purple-600 text-white">
+                            <i data-feather="moon" class="w-5 h-5"></i>
+                            <span>Dark Mode</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h2 class="text-xl font-semibold mb-6 flex items-center">
+                        <i data-feather="alert-triangle" class="w-5 h-5 mr-2"></i>
+                        Danger Zone
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-red-100 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg">
+                            <h3 class="font-medium mb-2 text-red-800 dark:text-red-200">Delete Account</h3>
+                            <p class="text-sm text-red-600 dark:text-red-300 mb-4">This will permanently delete your account and all associated data. This action cannot be undone.</p>
+                            <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition text-sm">
+                                Delete My Account
+                            </button>
+                        </div>
+                        <div class="p-4 bg-yellow-100 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-900/50 rounded-lg">
+                            <h3 class="font-medium mb-2 text-yellow-800 dark:text-yellow-200">Export Data</h3>
+                            <p class="text-sm text-yellow-600 dark:text-yellow-300 mb-4">Download all your content and settings as a ZIP archive.</p>
+                            <button class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg font-medium transition text-sm">
+                                Export All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Connection Test Modal -->
+    <div id="connection-test-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold mb-4">Testing Connection</h3>
+            
+            <div id="connection-test-loading" class="flex items-center justify-center py-8">
+                <div class="loading"></div>
+                <span class="ml-3">Testing Gemini API connection...</span>
+            </div>
+            
+            <div id="connection-test-result" class="hidden">
+                <div id="connection-test-success" class="hidden">
+                    <div class="flex items-center text-green-600 mb-2">
+                        <i data-feather="check-circle" class="w-5 h-5 mr-2"></i>
+                        <span class="font-semibold">Connection Successful</span>
+                    </div>
+                    <p id="connection-success-details" class="text-sm text-gray-600 dark:text-gray-400">Your Gemini API key is valid and connected successfully.</p>
+                </div>
+                
+                <div id="connection-test-error" class="hidden">
+                    <div class="flex items-center text-red-600 mb-2">
+                        <i data-feather="x-circle" class="w-5 h-5 mr-2"></i>
+                        <span class="font-semibold">Connection Failed</span>
+                    </div>
+                    <p id="connection-error-details" class="text-sm text-gray-600 dark:text-gray-400">We couldn't connect with your Gemini API key. Please check your key and try again.</p>
+                </div>
+            </div>
+            
+            <div class="flex justify-end mt-6">
+                <button id="connection-test-close" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Feather Icons
+            feather.replace();
+            
+            // Initialize theme
+            const theme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            
+            // Initialize Vanta.js
+            VANTA.GLOBE({
+                el: "#vanta-bg",
+                mouseControls: true,
+                touchControls: true,
+                gyroControls: false,
+                minHeight: 200.00,
+                minWidth: 200.00,
+                scale: 1.00,
+                scaleMobile: 1.00,
+                color: 0x7c3aed,
+                backgroundColor: 0x0,
+                size: 0.8
+            });
+
+            // Initialize AOS
+            AOS.init();
+            
+            // Model card selection
+            const modelCards = document.querySelectorAll('.model-card');
+            modelCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    modelCards.forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    
+                    // Update info message based on selection
+                    const infoBox = document.querySelector('.bg-blue-50, .bg-blue-900\\/20');
+                    if (card.textContent.includes('Google Gemini')) {
+                        infoBox.innerHTML = `
+                            <div class="flex items-start">
+                                <i data-feather="info" class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2 mt-0.5"></i>
+                                <div>
+                                    <h4 class="font-medium text-blue-800 dark:text-blue-200">Using Google Gemini</h4>
+                                    <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                                        You've selected Google Gemini as your AI provider. Get your API key from 
+                                        <a href="https://aistudio.google.com/" target="_blank" class="underline ml-1">Google AI Studio</a>.
+                                    </p>
+                                </div>
+                            </div>
+                        `;
+                    } else if (card.textContent.includes('OpenAI')) {
+                        infoBox.innerHTML = `
+                            <div class="flex items-start">
+                                <i data-feather="info" class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2 mt-0.5"></i>
+                                <div>
+                                    <h4 class="font-medium text-blue-800 dark:text-blue-200">Using OpenAI</h4>
+                                    <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                                        You've selected OpenAI as your AI provider. Get your API key from 
+                                        <a href="https://platform.openai.com/" target="_blank" class="underline ml-1">OpenAI Platform</a>.
+                                    </p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        infoBox.innerHTML = `
+                            <div class="flex items-start">
+                                <i data-feather="info" class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2 mt-0.5"></i>
+                                <div>
+                                    <h4 class="font-medium text-blue-800 dark:text-blue-200">Using Local Models</h4>
+                                    <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                                        You've selected local models. Make sure your local inference server is running and properly configured.
+                                    </p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    feather.replace();
+                });
+            });
+            
+            // Toggle API key visibility
+            document.getElementById('toggle-api-key').addEventListener('click', function() {
+                const apiKeyInput = document.getElementById('gemini-api-key');
+                if (apiKeyInput.type === 'password') {
+                    apiKeyInput.type = 'text';
+                    this.innerHTML = '<i data-feather="eye-off" class="h-4 w-4"></i>';
+                } else {
+                    apiKeyInput.type = 'password';
+                    this.innerHTML = '<i data-feather="eye" class="h-4 w-4"></i>';
+                }
+                feather.replace();
+            });
+            
+            // Temperature slider
+            const temperatureSlider = document.getElementById('temperature-slider');
+            const temperatureValue = document.getElementById('temperature-value');
+            
+            temperatureSlider.addEventListener('input', () => {
+                const value = (temperatureSlider.value / 100).toFixed(1);
+                temperatureValue.textContent = value;
+            });
+            
+            // Test connection button
+            const testConnectionBtn = document.getElementById('test-connection');
+            const connectionModal = document.getElementById('connection-test-modal');
+            const connectionLoading = document.getElementById('connection-test-loading');
+            const connectionResult = document.getElementById('connection-test-result');
+            const connectionSuccess = document.getElementById('connection-test-success');
+            const connectionError = document.getElementById('connection-test-error');
+            const closeModalBtn = document.getElementById('connection-test-close');
+            
+            testConnectionBtn.addEventListener('click', () => {
+                const apiKey = document.getElementById('gemini-api-key').value;
+                if (!apiKey) {
+                    alert('Please enter your Gemini API key first');
+                    return;
+                }
+                
+                connectionModal.classList.remove('hidden');
+                connectionLoading.classList.remove('hidden');
+                connectionResult.classList.add('hidden');
+                
+                // Simulate connection test to Gemini API
+                setTimeout(() => {
+                    connectionLoading.classList.add('hidden');
+                    connectionResult.classList.remove('hidden');
+                    
+                    // For demo purposes, randomly show success or error
+                    if (Math.random() > 0.3) {
+                        connectionSuccess.classList.remove('hidden');
+                        connectionError.classList.add('hidden');
+                        document.getElementById('connection-success-details').textContent = 
+                            'Successfully connected to Google Gemini API using your key.';
+                    } else {
+                        connectionSuccess.classList.add('hidden');
+                        connectionError.classList.remove('hidden');
+                        document.getElementById('connection-error-details').textContent = 
+                            'Failed to connect to Google Gemini API. Please check your API key and try again.';
+                    }
+                }, 2000);
+            });
+            
+            closeModalBtn.addEventListener('click', () => {
+                connectionModal.classList.add('hidden');
+            });
+            
+            // Save provider settings
+            document.getElementById('save-provider-settings').addEventListener('click', function() {
+                const apiKey = document.getElementById('gemini-api-key').value;
+                const model = document.getElementById('gemini-model').value;
+                
+                if (!apiKey) {
+                    alert('Please enter your Gemini API key');
+                    return;
+                }
+                
+                // Save to localStorage (in a real app, this would be sent to your server)
+                localStorage.setItem('gemini_api_key', apiKey);
+                localStorage.setItem('ai_model', model);
+                localStorage.setItem('ai_provider', 'gemini');
+                
+                // Show success message
+                this.innerHTML = 'Saved!';
+                this.classList.add('bg-green-600');
+                
+                setTimeout(() => {
+                    this.innerHTML = 'Save Settings';
+                    this.classList.remove('bg-green-600');
+                }, 2000);
+            });
+            
+            // Save generation settings
+            document.getElementById('save-generation-settings').addEventListener('click', function() {
+                const tone = document.getElementById('default-tone').value;
+                const wordCount = document.getElementById('default-word-count').value;
+                const temperature = (document.getElementById('temperature-slider').value / 100).toFixed(1);
+                
+                // Save to localStorage
+                localStorage.setItem('default_tone', tone);
+                localStorage.setItem('default_word_count', wordCount);
+                localStorage.setItem('temperature', temperature);
+                
+                // Show success message
+                this.innerHTML = 'Saved!';
+                this.classList.add('bg-green-600');
+                
+                setTimeout(() => {
+                    this.innerHTML = 'Save Generation Settings';
+                    this.classList.remove('bg-green-600');
+                }, 2000);
+            });
+            
+            // Save account settings
+            document.getElementById('save-account-settings').addEventListener('click', function() {
+                const displayName = document.getElementById('display-name').value;
+                const email = document.getElementById('user-email').value;
+                
+                // Save to localStorage
+                localStorage.setItem('display_name', displayName);
+                localStorage.setItem('user_email', email);
+                
+                // Update profile display
+                document.getElementById('profile-name').textContent = displayName;
+                document.getElementById('profile-email').textContent = email;
+                document.getElementById('profile-initial').textContent = displayName.charAt(0);
+                
+                // Show success message
+                this.innerHTML = 'Saved!';
+                this.classList.add('bg-green-600');
+                
+                setTimeout(() => {
+                    this.innerHTML = 'Save Account Settings';
+                    this.classList.remove('bg-green-600');
+                }, 2000);
+            });
+            
+            // Theme toggle
+            document.getElementById('theme-light').addEventListener('click', () => {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            });
+            
+            document.getElementById('theme-dark').addEventListener('click', () => {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            });
+            
+            // Load saved settings
+            const savedApiKey = localStorage.getItem('gemini_api_key');
+            const savedModel = localStorage.getItem('ai_model');
+            const savedTone = localStorage.getItem('default_tone');
+            const savedWordCount = localStorage.getItem('default_word_count');
+            const savedTemperature = localStorage.getItem('temperature');
+            const savedDisplayName = localStorage.getItem('display_name');
+            const savedEmail = localStorage.getItem('user_email');
+            
+            if (savedApiKey) {
+                document.getElementById('gemini-api-key').value = savedApiKey;
+            }
+            
+            if (savedModel) {
+                document.getElementById('gemini-model').value = savedModel;
+            }
+            
+            if (savedTone) {
+                document.getElementById('default-tone').value = savedTone;
+            }
+            
+            if (savedWordCount) {
+                document.getElementById('default-word-count').value = savedWordCount;
+            }
+            
+            if (savedTemperature) {
+                const temperatureValue = Math.round(parseFloat(savedTemperature) * 100);
+                document.getElementById('temperature-slider').value = temperatureValue;
+                document.getElementById('temperature-value').textContent = savedTemperature;
+            }
+            
+            if (savedDisplayName) {
+                document.getElementById('display-name').value = savedDisplayName;
+                document.getElementById('profile-name').textContent = savedDisplayName;
+                document.getElementById('profile-initial').textContent = savedDisplayName.charAt(0);
+            }
+            
+            if (savedEmail) {
+                document.getElementById('user-email').value = savedEmail;
+                document.getElementById('profile-email').textContent = savedEmail;
+            }
+        });
+    </script>
+</body>
+</html>

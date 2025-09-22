@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Content | ContentGenAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #e5e7eb;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .editor-toolbar {
+            background-color: #1a1a1a;
+            border-color: #333;
+        }
+        .CodeMirror {
+            background-color: #111;
+            color: #e5e7eb;
+            height: 400px;
+        }
+        .cm-s-material .CodeMirror-gutters {
+            background: #111;
+            border-right: 1px solid #333;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .step-complete {
+            background-color: #10b981;
+        }
+        .step-active {
+            background-color: #3b82f6;
+        }
+        .step-error {
+            background-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans">
+    <div id="vanta-bg" class="fixed inset-0 -z-10 opacity-20"></div>
+    
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="fixed inset-0 bg-gray-900/95 z-50 hidden">
+        <div class="flex flex-col h-full p-6">
+            <div class="flex justify-between items-center mb-8">
+                <a href="index.html" class="text-2xl font-bold gradient-text">ContentGenAI</a>
+                <button id="closeMenuBtn" class="p-2 rounded-full hover:bg-gray-800">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="flex flex-col space-y-6 text-lg">
+                <a href="dashboard.html" class="flex items-center space-x-3 hover:text-purple-400 transition">
+                    <i data-feather="grid" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="generate.html" class="flex items-center space-x-3 text-purple-400">
+                    <i data-feather="edit-3" class="w-5 h-5"></i>
+                    <span>Generate</span>
+                </a>
+                <a href="history.html" class="flex items-center space-x-3 hover:text-purple-400 transition">
+                    <i data-feather="clock" class="w-5 h-5"></i>
+                    <span>History</span>
+                </a>
+                <a href="settings.html" class="flex items-center space-x-3 hover:text-purple-400 transition">
+                    <i data-feather="settings" class="w-5 h-5"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+            <div class="mt-auto">
+                <button id="mobileThemeToggle" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-800 transition">
+                    <i data-feather="moon" class="w-5 h-5"></i>
+                    <span>Toggle Theme</span>
+                </button>
+                <button id="logoutBtnMobile" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-800 transition mt-4">
+                    <i data-feather="log-out" class="w-5 h-5"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Desktop sidebar -->
+    <div class="flex h-screen overflow-hidden">
+        <aside class="hidden lg:flex flex-col w-64 border-r border-gray-800 bg-black/50 backdrop-blur-md">
+            <div class="p-6">
+                <a href="index.html" class="text-2xl font-bold gradient-text">ContentGenAI</a>
+            </div>
+            <nav class="flex-1 px-4 py-6">
+                <div class="space-y-4">
+                    <a href="dashboard.html" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-800 transition">
+                        <i data-feather="grid" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="generate.html" class="flex items-center space-x-3 p-2 rounded-lg bg-purple-900/50 text-purple-400">
+                        <i data-feather="edit-3" class="w-5 h-5"></i>
+                        <span>Generate</span>
+                    </a>
+                    <a href="history.html" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-800 transition">
+                        <i data-feather="clock" class="w-5 h-5"></i>
+                        <span>History</span>
+                    </a>
+                    <a href="settings.html" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-800 transition">
+                        <i data-feather="settings" class="w-5 h-5"></i>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </nav>
+            <div class="p-4 border-t border-gray-800">
+                <button id="themeToggle" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-800 transition w-full">
+                    <i data-feather="moon" class="w-5 h-5"></i>
+                    <span>Toggle Theme</span>
+                </button>
+                <button id="logoutBtn" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-800 transition w-full mt-4">
+                    <i data-feather="log-out" class="w-5 h-5"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+        
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <nav class="border-b border-gray-800 py-4 px-6 backdrop-blur-md bg-black/50">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center">
+                        <button id="mobileMenuBtn" class="lg:hidden p-2 mr-4 rounded-full hover:bg-gray-800">
+                            <i data-feather="menu" class="w-6 h-6"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">Generate Content</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button id="mobileThemeToggleNav" class="lg:hidden p-2 rounded-full hover:bg-gray-800">
+                            <i data-feather="moon" class="w-5 h-5"></i>
+                        </button>
+                        <div class="hidden md:block" id="userInfo">
+                            <span class="text-sm">Welcome, <span id="username">User</span></span>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center">
+                            <span class="text-sm font-medium">JD</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="flex-1 overflow-y-auto">
+                <div class="max-w-7xl mx-auto py-8 px-6">
+                    <div class="flex justify-between items-center mb-8">
+                        <h1 class="text-3xl font-bold">Generate Content</h1>
+                        <div class="flex space-x-3">
+                            <button id="saveBtn" class="border border-gray-700 hover:border-purple-400 text-gray-300 px-4 py-2 rounded-lg font-medium transition flex items-center space-x-2">
+                                <i data-feather="save" class="w-4 h-4"></i>
+                                <span>Save Draft</span>
+                            </button>
+                            <div class="relative">
+                                <button id="exportBtn" class="border border-gray-700 hover:border-purple-400 text-gray-300 px-4 py-2 rounded-lg font-medium transition flex items-center space-x-2">
+                                    <i data-feather="download" class="w-4 h-4"></i>
+                                    <span>Export</span>
+                                    <i data-feather="chevron-down" class="w-4 h-4"></i>
+                                </button>
+                                <div id="exportMenu" class="absolute right-0 mt-2 w-48 bg-gray-900 border border-gray-800 rounded-lg shadow-lg z-10 hidden">
+                                    <ul class="py-1">
+                                        <li><button id="exportMarkdown" class="w-full text-left px-4 py-2 hover:bg-gray-800 flex items-center"><i data-feather="file-text" class="w-4 h-4 mr-2"></i> Markdown</button></li>
+                                        <li><button id="exportHTML" class="w-full text-left px-4 py-2 hover:bg-gray-800 flex items-center"><i data-feather="code" class="w-4 h-4 mr-2"></i> HTML</button></li>
+                                        <li><button id="exportPDF" class="w-full text-left px-4 py-2 hover:bg-gray-800 flex items-center"><i data-feather="file" class="w-4 h-4 mr-2"></i> PDF</button></li>
+                                        <li><button id="copyClipboard" class="w-full text-left px-4 py-2 hover:bg-gray-800 flex items-center"><i data-feather="clipboard" class="w-4 h-4 mr-2"></i> Copy to Clipboard</button></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <button id="generateBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition flex items-center space-x-2">
+                                <i data-feather="zap" class="w-4 h-4"></i>
+                                <span>Generate</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
+                                <h2 class="text-xl font-bold mb-4">Content Details</h2>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Content Type</label>
+                                        <select id="contentType" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-purple-500 focus:ring-purple-500">
+                                            <option>Blog Post</option>
+                                            <option>Product Description</option>
+                                            <option>Landing Page</option>
+                                            <option>SEO Meta Tags</option>
+                                            <option>Social Media Post</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Topic / Title</label>
+                                        <input id="topicInput" type="text" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-purple-500 focus:ring-purple-500" placeholder="Enter your topic or title...">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Keywords (comma separated)</label>
+                                        <input id="keywordsInput" type="text" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-purple-500 focus:ring-purple-500" placeholder="keyword1, keyword2, keyword3">
+                                        <button id="generateKeywordsBtn" class="mt-2 text-sm text-purple-400 hover:text-purple-300">Generate keywords</button>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Tone & Style</label>
+                                        <select id="toneSelect" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-purple-500 focus:ring-purple-500">
+                                            <option>Professional</option>
+                                            <option>Friendly</option>
+                                            <option>Conversational</option>
+                                            <option>Technical</option>
+                                            <option>Persuasive</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Target Word Count</label>
+                                        <input id="wordCountRange" type="range" min="300" max="2000" value="800" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                            <span>300</span>
+                                            <span id="wordCountValue">800</span>
+                                            <span>2000</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-900/50 rounded-xl border border-gray-800 overflow-hidden">
+                                <div class="p-4 border-b border-gray-800 flex justify-between items-center">
+                                    <h2 class="font-bold">Content Editor</h2>
+                                    <div class="flex space-x-2">
+                                        <button class="p-2 hover:bg-gray-800 rounded">
+                                            <i data-feather="type" class="w-4 h-4"></i>
+                                        </button>
+                                        <button class="p-2 hover:bg-gray-800 rounded">
+                                            <i data-feather="bold" class="w-4 h-4"></i>
+                                        </button>
+                                        <button class="p-2 hover:bg-gray-800 rounded">
+                                            <i data-feather="italic" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <textarea id="contentEditor" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 min-h-[300px] focus:border-purple-500 focus:ring-purple-500" placeholder="Your content will appear here..."></textarea>
+                                </div>
+                                <div class="p-4 border-t border-gray-800 flex justify-between items-center">
+                                    <div class="text-sm text-gray-400">Export options</div>
+                                    <div class="flex space-x-2">
+                                        <button id="copyBtn" class="p-2 hover:bg-gray-800 rounded flex items-center space-x-1 text-sm" title="Copy to clipboard">
+                                            <i data-feather="clipboard" class="w-4 h-4"></i>
+                                            <span>Copy</span>
+                                        </button>
+                                        <button id="exportMarkdownBtn" class="p-2 hover:bg-gray-800 rounded flex items-center space-x-1 text-sm" title="Export as Markdown">
+                                            <i data-feather="file-text" class="w-4 h-4"></i>
+                                            <span>Markdown</span>
+                                        </button>
+                                        <button id="exportHtmlBtn" class="p-2 hover:bg-gray-800 rounded flex items-center space-x-1 text-sm" title="Export as HTML">
+                                            <i data-feather="code" class="w-4 h-4"></i>
+                                            <span>HTML</span>
+                                        </button>
+                                        <button id="exportPdfBtn" class="p-2 hover:bg-gray-800 rounded flex items-center space-x-1 text-sm" title="Export as PDF">
+                                            <i data-feather="file" class="w-4 h-4"></i>
+                                            <span>PDF</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="generationSteps" class="bg-gray-900/50 rounded-xl border border-gray-800 p-6 hidden">
+                                <h2 class="text-xl font-bold mb-4">Generation Progress</h2>
+                                <div class="space-y-3">
+                                    <div class="flex items-center">
+                                        <div id="keywordStep" class="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center mr-3">
+                                            <span class="text-xs">1</span>
+                                        </div>
+                                        <span>Generating Keywords</span>
+                                        <div id="keywordLoader" class="ml-auto loading hidden"></div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div id="outlineStep" class="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center mr-3">
+                                            <span class="text-xs">2</span>
+                                        </div>
+                                        <span>Creating Outline</span>
+                                        <div id="outlineLoader" class="ml-auto loading hidden"></div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div id="draftStep" class="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center mr-3">
+                                            <span class="text-xs">3</span>
+                                        </div>
+                                        <span>Writing Draft</span>
+                                        <div id="draftLoader" class="ml-auto loading hidden"></div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div id="seoStep" class="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center mr-3">
+                                            <span class="text-xs">4</span>
+                                        </div>
+                                        <span>Optimizing SEO</span>
+                                        <div id="seoLoader" class="ml-auto loading hidden"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-4 border-t border-gray-800">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h3 class="font-medium">SEO Analysis</h3>
+                                        <button id="viewSeoDetailsBtn" class="text-sm text-purple-400 hover:text-purple-300">View Details</button>
+                                    </div>
+                                    <div id="seoProgressContainer" class="bg-gray-800 rounded-lg p-3">
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>SEO Score</span>
+                                            <span id="seoProgressScore" class="font-medium">0/100</span>
+                                        </div>
+                                        <div class="w-full bg-gray-700 rounded-full h-2">
+                                            <div id="seoProgressBar" class="bg-yellow-500 h-2 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
+                                <h2 class="text-xl font-bold mb-4">SEO Optimization</h2>
+                                <div class="flex justify-between items-center mb-4">
+                                    <div>Overall SEO Score</div>
+                                    <div id="seoScore" class="bg-gray-800 rounded-full h-8 w-8 flex items-center justify-center text-sm font-bold">68</div>
+                                </div>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Meta Title</label>
+                                        <input id="metaTitle" type="text" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-purple-500 focus:ring-purple-500" placeholder="SEO title...">
+                                        <div class="text-xs text-gray-500 mt-1 flex justify-between">
+                                            <span id="metaTitleCount">0/60 characters</span>
+                                            <span id="metaTitleStatus" class="text-green-400">Good</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Meta Description</label>
+                                        <textarea id="metaDescription" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 h-20 focus:border-purple-500 focus:ring-purple-500" placeholder="SEO description..."></textarea>
+                                        <div class="text-xs text-gray-500 mt-1 flex justify-between">
+                                            <span id="metaDescCount">0/160 characters</span>
+                                            <span id="metaDescStatus" class="text-yellow-400">Needs work</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Slug</label>
+                                        <input id="slugInput" type="text" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-purple-500 focus:ring-purple-500" placeholder="URL slug...">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Keyword Analysis</label>
+                                        <div id="keywordAnalysis" class="bg-gray-800 rounded-lg p-3 text-sm">
+                                            <div class="flex justify-between mb-2">
+                                                <span>Keyword Density</span>
+                                                <span id="keywordDensity">2.4%</span>
+                                            </div>
+                                            <div id="keywordsList" class="space-y-2">
+                                                <div class="flex justify-between">
+                                                    <span>ai</span>
+                                                    <span class="text-green-400">Optimal</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span>technology</span>
+                                                    <span class="text-yellow-400">Low</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">TL;DR Summary</label>
+                                        <textarea id="tldrSummary" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 h-20 focus:border-purple-500 focus:ring-purple-500" placeholder="Brief summary of content..."></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Tags</label>
+                                        <div id="tagContainer" class="flex flex-wrap gap-2">
+                                            <span class="bg-gray-800 text-sm px-3 py-1 rounded-full flex items-center">
+                                                <span>technology</span>
+                                                <button class="ml-1 text-gray-400 hover:text-white">
+                                                    <i data-feather="x" class="w-3 h-3"></i>
+                                                </button>
+                                            </span>
+                                            <span class="bg-gray-800 text-sm px-3 py-1 rounded-full flex items-center">
+                                                <span>ai</span>
+                                                <button class="ml-1 text-gray-400 hover:text-white">
+                                                    <i data-feather="x" class="w-3 h-3"></i>
+                                                </button>
+                                            </span>
+                                            <button id="addTagBtn" class="text-purple-400 hover:text-purple-300 text-sm flex items-center">
+                                                <i data-feather="plus" class="w-4 h-4 mr-1"></i>
+                                                Add tag
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Suggested Internal Links</label>
+                                        <div id="suggestedLinks" class="space-y-2">
+                                            <!-- Links will be dynamically inserted here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
+                                <h2 class="text-xl font-bold mb-4">AI Suggestions</h2>
+                                <div class="space-y-4">
+                                    <div>
+                                        <h3 class="font-medium mb-2">Keyword Suggestions</h3>
+                                        <div class="flex flex-wrap gap-2">
+                                            <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">machine learning</span>
+                                            <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">neural networks</span>
+                                            <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">deep learning</span>
+                                            <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">ai applications</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-medium mb-2">Readability</h3>
+                                        <div class="bg-gray-800 rounded-lg p-3">
+                                            <div class="flex justify-between text-sm mb-1">
+                                                <span>Grade Level</span>
+                                                <span class="font-medium">8.2</span>
+                                            </div>
+                                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 75%"></div>
+                                            </div>
+                                    </div>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-medium mb-2">SEO Score</h3>
+                                        <div class="bg-gray-800 rounded-lg p-3">
+                                            <div class="flex justify-between text-sm mb-1">
+                                                <span>Optimization</span>
+                                                <span class="font-medium">68/100</span>
+                                            </div>
+                                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                                <div class="bg-yellow-500 h-2 rounded-full" style="width: 68%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
+                                <h2 class="text-xl font-bold mb-4">Publish Options</h2>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="inline-flex items-center">
+                                            <input type="checkbox" class="rounded border-gray-700 text-purple-600 focus:ring-purple-500 bg-gray-800">
+                                            <span class="ml-2 text-sm">Schedule for later</span>
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Status</label>
+                                        <select class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-purple-500 focus:ring-purple-500">
+                                            <option>Draft</option>
+                                            <option>Ready for Review</option>
+                                            <option>Published</option>
+                                        </select>
+                                    </div>
+                                    <div class="pt-2">
+                                        <button class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                                            Publish Now
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <script>
+        // Initialize Vanta.js background
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x7c3aed,
+            backgroundColor: 0x0,
+            size: 0.8
+        });
+
+        // Initialize AOS and Feather Icons
+        AOS.init();
+        feather.replace();
+
+        // Word count slider functionality
+        const wordCountRange = document.getElementById('wordCountRange');
+        const wordCountValue = document.getElementById('wordCountValue');
+        
+        wordCountRange.addEventListener('input', () => {
+            wordCountValue.textContent = wordCountRange.value;
+        });
+
+        // Mobile menu functionality
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('hidden');
+        });
+        
+        closeMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+        });
+
+        // Export menu functionality
+        const exportBtn = document.getElementById('exportBtn');
+        const exportMenu = document.getElementById('exportMenu');
+        
+        exportBtn.addEventListener('click', () => {
+            exportMenu.classList.toggle('hidden');
+        });
+
+        // Close export menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!exportBtn.contains(e.target) && !exportMenu.contains(e.target)) {
+                exportMenu.classList.add('hidden');
+            }
+        });
+
+        // Generate button functionality
+        const generateBtn = document.getElementById('generateBtn');
+        const generationSteps = document.getElementById('generationSteps');
+        const keywordStep = document.getElementById('keywordStep');
+        const outlineStep = document.getElementById('outlineStep');
+        const draftStep = document.getElementById('draftStep');
+        const seoStep = document.getElementById('seoStep');
+        const keywordLoader = document.getElementById('keywordLoader');
+        const outlineLoader = document.getElementById('outlineLoader');
+        const draftLoader = document.getElementById('draftLoader');
+        const seoLoader = document.getElementById('seoLoader');
+        const contentEditor = document.getElementById('contentEditor');
+        
+        generateBtn.addEventListener('click', async () => {
+            const topic = document.getElementById('topicInput').value;
+            const keywords = document.getElementById('keywordsInput').value;
+            const tone = document.getElementById('toneSelect').value;
+            const wordCount = document.getElementById('wordCountRange').value;
+            
+            if (!topic) {
+                alert('Please enter a topic first');
+                return;
+            }
+            
+            // Show generation steps
+            generationSteps.classList.remove('hidden');
+            
+            // Reset steps
+            [keywordStep, outlineStep, draftStep, seoStep].forEach(step => {
+                step.classList.remove('step-complete', 'step-active', 'step-error');
+                step.classList.add('bg-gray-700');
+            });
+            
+            // Show loading indicators
+            [keywordLoader, outlineLoader, draftLoader, seoLoader].forEach(loader => {
+                loader.classList.remove('hidden');
+            });
+            
+            try {
+                // Step 1: Generate keywords
+                keywordStep.classList.remove('bg-gray-700');
+                keywordStep.classList.add('step-active');
+                
+                const finalKeywords = keywords || await generateKeywords(topic);
+                if (keywords) {
+                    document.getElementById('keywordsInput').value = finalKeywords;
+                }
+                
+                keywordStep.classList.remove('step-active');
+                keywordStep.classList.add('step-complete');
+                keywordLoader.classList.add('hidden');
+                
+                // Step 2: Create outline
+                outlineStep.classList.remove('bg-gray-700');
+                outlineStep.classList.add('step-active');
+                
+                const outline = await generateOutline(topic, finalKeywords, tone);
+                
+                outlineStep.classList.remove('step-active');
+                outlineStep.classList.add('step-complete');
+                outlineLoader.classList.add('hidden');
+                
+                // Step 3: Write draft
+                draftStep.classList.remove('bg-gray-700');
+                draftStep.classList.add('step-active');
+                
+                const content = await generateContent(topic, finalKeywords, tone, wordCount, outline);
+                contentEditor.value = content;
+                
+                draftStep.classList.remove('step-active');
+                draftStep.classList.add('step-complete');
+                draftLoader.classList.add('hidden');
+                
+                // Step 4: SEO optimization
+                seoStep.classList.remove('bg-gray-700');
+                seoStep.classList.add('step-active');
+                
+                await optimizeSEO(content, topic, finalKeywords);
+                
+                seoStep.classList.remove('step-active');
+                seoStep.classList.add('step-complete');
+                seoLoader.classList.add('hidden');
+                
+            } catch (error) {
+                console.error('Generation error:', error);
+                alert('Error generating content: ' + error.message);
+                
+                // Mark current step as error
+                const activeStep = document.querySelector('.step-active');
+                if (activeStep) {
+                    activeStep.classList.remove('step-active');
+                    activeStep.classList.add('step-error');
+                }
+            }
+        });
+
+        // Function to generate content using Gemini API
+        async function generateContent(topic, keywords, tone, wordCount, outline) {
+            // In a real implementation, you would call your backend API
+            // which would then call the Gemini API
+            
+            // For demo purposes, we'll simulate an API call
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // This is a simulated response - in a real app, this would come from Gemini
+                    const content = `
+# ${topic}
+
+## Introduction
+${topic} is an exciting field that combines ${keywords.split(',')[0] || 'technology'} with innovation. In this article, we'll explore the key aspects and benefits.
+
+## Key Points
+- First important point about ${topic}
+- Second key aspect related to ${keywords.split(',')[1] || 'innovation'}
+- How ${topic} impacts modern solutions
+
+## Conclusion
+${topic} represents a significant advancement in today's technological landscape. As we continue to develop new approaches, the potential applications are limitless.
+
+This content was generated in a ${tone} tone and is approximately ${wordCount} words long.
+                    `;
+                    resolve(content);
+                }, 3000);
+            });
+        }
+
+        // Function to generate keywords
+        async function generateKeywords(topic) {
+            // Simulate API call to generate keywords
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Simulated keyword suggestions based on topic
+                    const keywordMap = {
+                        'technology': 'ai, machine learning, automation, digital transformation',
+                        'health': 'wellness, nutrition, fitness, mental health',
+                        'business': 'startup, entrepreneurship, marketing, growth',
+                        'education': 'learning, online courses, skills development, pedagogy'
+                    };
+                    
+                    let keywords = 'technology, innovation, future trends';
+                    for (const [key, value] of Object.entries(keywordMap)) {
+                        if (topic.toLowerCase().includes(key)) {
+                            keywords = value;
+                            break;
+                        }
+                    }
+                    
+                    resolve(keywords);
+                }, 1500);
+            });
+        }
+
+        // Function to generate outline
+        async function generateOutline(topic, keywords, tone) {
+            // Simulate API call to generate outline
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve(`Outline for ${topic} with keywords: ${keywords} in a ${tone} tone`);
+                }, 2000);
+            });
+        }
+
+        // Function to optimize SEO
+        async function optimizeSEO(content, topic, keywords) {
+            // Simulate SEO optimization
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Update SEO score
+                    document.getElementById('seoScore').textContent = '82';
+                    document.getElementById('seoProgressScore').textContent = '82/100';
+                    document.getElementById('seoProgressBar').style.width = '82%';
+                    
+                    // Update meta title and description
+                    document.getElementById('metaTitle').value = `${topic} - Complete Guide | YourSite`;
+                    document.getElementById('metaDescription').value = `Learn everything about ${topic} including ${keywords.split(',')[0] || 'key aspects'}. Comprehensive guide for beginners and experts.`;
+                    
+                    resolve();
+                }, 2500);
+            });
+        }
+
+        // Initialize other interactive elements
+        document.getElementById('generateKeywordsBtn').addEventListener('click', async () => {
+            const topic = document.getElementById('topicInput').value;
+            if (!topic) {
+                alert('Please enter a topic first');
+                return;
+            }
+            
+            const keywords = await generateKeywords(topic);
+            document.getElementById('keywordsInput').value = keywords;
+        });
+
+        // Copy to clipboard functionality
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            contentEditor.select();
+            document.execCommand('copy');
+            alert('Content copied to clipboard!');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!-- Sidebar Navigation Component -->
+<div id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-sidebar shadow-lg transform transition-transform duration-300 z-30" data-collapsed="false">
+    <!-- Logo and Brand -->
+    <div class="flex items-center justify-between p-4 border-b border-sidebar-border">
+        <div class="flex items-center space-x-3">
+            <span class="text-2xl font-bold gradient-text">ContentGenAI</span>
+        </div>
+        <button id="sidebar-collapse-btn" class="p-1 rounded-full hover:bg-sidebar-hover">
+            <i data-feather="chevron-left" class="w-5 h-5"></i>
+        </button>
+    </div>
+    
+    <!-- User Info -->
+    <div class="p-4 border-b border-sidebar-border">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full bg-primary-600 flex items-center justify-center text-white font-bold user-avatar">
+                <span class="user-initials">?</span>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium truncate user-name">Guest User</p>
+                <p class="text-xs text-sidebar-text-muted truncate user-email">Sign in to save your work</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Navigation Links -->
+    <nav class="p-4">
+        <ul class="space-y-2">
+            <li>
+                <a href="dashboard.html" class="flex items-center p-2 rounded-lg hover:bg-sidebar-hover transition-colors nav-link" data-page="dashboard">
+                    <i data-feather="grid" class="w-5 h-5 mr-3"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="generate.html" class="flex items-center p-2 rounded-lg hover:bg-sidebar-hover transition-colors nav-link" data-page="generate">
+                    <i data-feather="edit-3" class="w-5 h-5 mr-3"></i>
+                    <span>Generate Content</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="flex items-center p-2 rounded-lg hover:bg-sidebar-hover transition-colors nav-link" data-page="history">
+                    <i data-feather="clock" class="w-5 h-5 mr-3"></i>
+                    <span>History</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="flex items-center p-2 rounded-lg hover:bg-sidebar-hover transition-colors nav-link" data-page="settings">
+                    <i data-feather="settings" class="w-5 h-5 mr-3"></i>
+                    <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- Bottom Actions -->
+    <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-sidebar-border">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <button id="theme-toggle" class="p-2 rounded-lg hover:bg-sidebar-hover transition-colors">
+                    <i data-feather="moon" class="w-5 h-5 theme-icon-dark hidden"></i>
+                    <i data-feather="sun" class="w-5 h-5 theme-icon-light hidden"></i>
+                </button>
+                <span class="text-sm">Theme</span>
+            </div>
+            <button id="logout-btn" class="p-2 rounded-lg hover:bg-sidebar-hover transition-colors hidden logged-in-only">
+                <i data-feather="log-out" class="w-5 h-5"></i>
+            </button>
+            <a href="login.html" class="p-2 rounded-lg hover:bg-sidebar-hover transition-colors logged-out-only">
+                <i data-feather="log-in" class="w-5 h-5"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Header with Menu Toggle -->
+<div class="lg:hidden fixed top-0 left-0 right-0 bg-header z-20 shadow-md">
+    <div class="flex items-center justify-between p-4">
+        <button id="mobile-menu-btn" class="p-1 rounded-full hover:bg-header-hover">
+            <i data-feather="menu" class="w-6 h-6"></i>
+        </button>
+        <span class="text-xl font-bold gradient-text">ContentGenAI</span>
+        <button id="mobile-theme-toggle" class="p-1 rounded-full hover:bg-header-hover">
+            <i data-feather="moon" class="w-5 h-5 theme-icon-dark hidden"></i>
+            <i data-feather="sun" class="w-5 h-5 theme-icon-light hidden"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Overlay for mobile when sidebar is open -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden"></div>
+
+<script>
+    // Will be initialized by sidebar.js
+</script>

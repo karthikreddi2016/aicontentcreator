@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History | ContentGenAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #e5e7eb;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .card-gradient {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans">
+    <div id="vanta-bg" class="fixed inset-0 -z-10 opacity-20"></div>
+    
+    <nav class="border-b border-gray-800 py-4 px-6 backdrop-blur-md bg-black/50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold gradient-text">ContentGenAI</a>
+            <div class="hidden md:flex space-x-8">
+                <a href="dashboard.html" class="hover:text-purple-400 transition">Dashboard</a>
+                <a href="generate.html" class="hover:text-purple-400 transition">Generate</a>
+                <a href="history.html" class="text-purple-400">History</a>
+                <a href="settings.html" class="hover:text-purple-400 transition">Settings</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center">
+                    <span class="text-sm font-medium">JD</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-8 px-6">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold">Content History</h1>
+            <div class="flex space-x-3">
+                <div class="relative">
+                    <input type="text" class="bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2 focus:border-purple-500 focus:ring-purple-500" placeholder="Search history...">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-feather="search" class="text-gray-400"></i>
+                    </div>
+                </div>
+                <button class="border border-gray-700 hover:border-purple-400 text-gray-300 px-4 py-2 rounded-lg font-medium transition flex items-center space-x-2">
+                    <i data-feather="filter" class="w-4 h-4"></i>
+                    <span>Filter</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-gray-900/50 rounded-xl border border-gray-800 overflow-hidden mb-8">
+            <div class="p-4 border-b border-gray-800 grid grid-cols-12 gap-4 text-sm font-medium text-gray-400">
+                <div class="col-span-5">Title</div>
+                <div class="col-span-2">Type</div>
+                <div class="col-span-2">Status</div>
+                <div class="col-span-2">Last Modified</div>
+                <div class="col-span-1"></div>
+            </div>
+            <div class="divide-y divide-gray-800">
+                <div class="p-4 hover:bg-gray-900/30 transition grid grid-cols-12 gap-4 items-center">
+                    <div class="col-span-5">
+                        <h3 class="font-medium">The Future of AI in Healthcare</h3>
+                        <p class="text-sm text-gray-400">Keywords: ai, healthcare, technology</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">Blog Post</span>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-green-900/30 text-green-400 text-sm px-3 py-1 rounded-full">Published</span>
+                    </div>
+                    <div class="col-span-2 text-sm text-gray-400">
+                        2 hours ago
+                    </div>
+                    <div class="col-span-1 flex justify-end">
+                        <button class="p-2 hover:bg-gray-800 rounded-lg">
+                            <i data-feather="more-vertical" class="text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-4 hover:bg-gray-900/30 transition grid grid-cols-12 gap-4 items-center">
+                    <div class="col-span-5">
+                        <h3 class="font-medium">10 Best Laptops for Developers 2023</h3>
+                        <p class="text-sm text-gray-400">Keywords: laptop, developer, programming</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">Buyer's Guide</span>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-blue-900/30 text-blue-400 text-sm px-3 py-1 rounded-full">Editing</span>
+                    </div>
+                    <div class="col-span-2 text-sm text-gray-400">
+                        1 day ago
+                    </div>
+                    <div class="col-span-1 flex justify-end">
+                        <button class="p-2 hover:bg-gray-800 rounded-lg">
+                            <i data-feather="more-vertical" class="text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-4 hover:bg-gray-900/30 transition grid grid-cols-12 gap-4 items-center">
+                    <div class="col-span-5">
+                        <h3 class="font-medium">How to Use Python for Data Analysis</h3>
+                        <p class="text-sm text-gray-400">Keywords: python, data, analysis</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">Tutorial</span>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-yellow-900/30 text-yellow-400 text-sm px-3 py-1 rounded-full">Draft</span>
+                    </div>
+                    <div class="col-span-2 text-sm text-gray-400">
+                        3 days ago
+                    </div>
+                    <div class="col-span-1 flex justify-end">
+                        <button class="p-2 hover:bg-gray-800 rounded-lg">
+                            <i data-feather="more-vertical" class="text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-4 hover:bg-gray-900/30 transition grid grid-cols-12 gap-4 items-center">
+                    <div class="col-span-5">
+                        <h3 class="font-medium">The Complete Guide to React Hooks</h3>
+                        <p class="text-sm text-gray-400">Keywords: react, hooks, javascript</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">Technical Guide</span>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-green-900/30 text-green-400 text-sm px-3 py-1 rounded-full">Published</span>
+                    </div>
+                    <div class="col-span-2 text-sm text-gray-400">
+                        1 week ago
+                    </div>
+                    <div class="col-span-1 flex justify-end">
+                        <button class="p-2 hover:bg-gray-800 rounded-lg">
+                            <i data-feather="more-vertical" class="text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-4 hover:bg-gray-900/30 transition grid grid-cols-12 gap-4 items-center">
+                    <div class="col-span-5">
+                        <h3 class="font-medium">SEO Best Practices for 2023</h3>
+                        <p class="text-sm text-gray-400">Keywords: seo, marketing, optimization</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-gray-800 text-sm px-3 py-1 rounded-full">Industry Report</span>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="bg-green-900/30 text-green-400 text-sm px-3 py-1 rounded-full">Published</span>
+                    </div>
+                    <div class="col-span-2 text-sm text-gray-400">
+                        2 weeks ago
+                    </div>
+                    <div class="col-span-1 flex justify-end">
+                        <button class="p-2 hover:bg-gray-800 rounded-lg">
+                            <i data-feather="more-vertical" class="text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-800 flex justify-between items-center">
+                <div class="text-sm text-gray-400">
+                    Showing 1 to 5 of 24 items
+                </div>
+                <div class="flex space-x-2">
+                    <button class="p-2 bg-gray-800 rounded-lg">
+                        <i data-feather="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button class="p-2 bg-purple-600 text-white rounded-lg">1</button>
+                    <button class="p-2 bg-gray-800 rounded-lg hover:bg-gray-700">2</button>
+                    <button class="p-2 bg-gray-800 rounded-lg hover:bg-gray-700">3</button>
+                    <button class="p-2 bg-gray-800 rounded-lg">
+                        <i data-feather="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
+            <h2 class="text-xl font-bold mb-4">Content Statistics</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <div class="text-sm text-gray-400 mb-1">Total Content</div>
+                    <div class="text-2xl font-bold">24</div>
+                </div>
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <div class="text-sm text-gray-400 mb-1">Published</div>
+                    <div class="text-2xl font-bold">16</div>
+                </div>
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <div class="text-sm text-gray-400 mb-1">Drafts</div>
+                    <div class="text-2xl font-bold">5</div>
+                </div>
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <div class="text-sm text-gray-400 mb-1">In Review</div>
+                    <div class="text-2xl font-bold">3</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <script>
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x7c3aed,
+            backgroundColor: 0x0,
+            size: 0.8
+        });
+
+        AOS.init();
+        feather.replace();
+    </script>
+</body>
+</html>

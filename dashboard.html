@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | ContentGenAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="public/css/sidebar.css">
+    <script src="public/js/auth.js"></script>
+    <script src="public/js/theme.js"></script>
+    <script src="public/js/projects.js"></script>
+    <script src="public/components/sidebar.js"></script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #e5e7eb;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .card-gradient {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+        }
+        
+        .dark {
+            background-color: #0a0a0a;
+            color: #e5e7eb;
+        }
+        
+        .light {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        
+        .card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans">
+    <div id="vanta-bg" class="fixed inset-0 -z-10 opacity-20"></div>
+    
+    <!-- Sidebar will be injected by sidebar.js -->
+    
+    <!-- Top Navigation -->
+    <nav class="md:ml-64 border-b border-gray-800 py-4 px-6 backdrop-blur-md bg-black/50">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center">
+                <button id="menu-toggle" class="mr-4 md:hidden text-gray-400 hover:text-white">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="text-xl font-bold">Dashboard</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-800/50">
+                    <i id="theme-icon" class="fas fa-sun"></i>
+                </button>
+                <a href="generate.html" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition flex items-center space-x-2">
+                    <i data-feather="plus" class="w-4 h-4"></i>
+                    <span>New Content</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="md:ml-64 py-8 px-6">
+        <div class="max-w-7xl mx-auto">
+            <!-- Project Management Section -->
+            <div class="mb-10">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">My Projects</h2>
+                    <button id="new-project-btn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition flex items-center space-x-2">
+                        <i data-feather="folder-plus" class="w-4 h-4"></i>
+                        <span>New Project</span>
+                    </button>
+                </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="card-gradient p-6 rounded-xl border border-gray-800">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 mb-1">Total Projects</p>
+                        <h3 class="text-2xl font-bold">24</h3>
+                    </div>
+                    <div class="p-2 bg-purple-900/30 rounded-lg">
+                        <i data-feather="file-text" class="text-purple-400"></i>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-800">
+                    <p class="text-sm text-gray-400">+3 from last week</p>
+                </div>
+            </div>
+            <div class="card-gradient p-6 rounded-xl border border-gray-800">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 mb-1">Words Generated</p>
+                        <h3 class="text-2xl font-bold">12,847</h3>
+                    </div>
+                    <div class="p-2 bg-purple-900/30 rounded-lg">
+                        <i data-feather="edit-3" class="text-purple-400"></i>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-800">
+                    <p class="text-sm text-gray-400">+1,204 this week</p>
+                </div>
+            </div>
+            <div class="card-gradient p-6 rounded-xl border border-gray-800">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 mb-1">SEO Score Avg</p>
+                        <h3 class="text-2xl font-bold">87%</h3>
+                    </div>
+                    <div class="p-2 bg-purple-900/30 rounded-lg">
+                        <i data-feather="trending-up" class="text-purple-400"></i>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-800">
+                    <p class="text-sm text-gray-400">+5% from last month</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-900/50 rounded-xl border border-gray-800 overflow-hidden mb-10">
+            <div class="p-6 border-b border-gray-800">
+                <h2 class="text-xl font-bold">Recent Projects</h2>
+            </div>
+            <div class="divide-y divide-gray-800">
+                <div class="p-6 hover:bg-gray-900/30 transition cursor-pointer">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="font-medium">The Complete Guide to Electric Bikes</h3>
+                            <p class="text-sm text-gray-400">Generated 2 days ago</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <span class="px-3 py-1 bg-green-900/30 text-green-400 rounded-full text-xs">Published</span>
+                            <i data-feather="chevron-right" class="text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 hover:bg-gray-900/30 transition cursor-pointer">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="font-medium">10 Best Solar Backpacks for 2023</h3>
+                            <p class="text-sm text-gray-400">Generated 5 days ago</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <span class="px-3 py-1 bg-yellow-900/30 text-yellow-400 rounded-full text-xs">Draft</span>
+                            <i data-feather="chevron-right" class="text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 hover:bg-gray-900/30 transition cursor-pointer">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="font-medium">How to Choose the Right VPN Service</h3>
+                            <p class="text-sm text-gray-400">Generated 1 week ago</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <span class="px-3 py-1 bg-blue-900/30 text-blue-400 rounded-full text-xs">Editing</span>
+                            <i data-feather="chevron-right" class="text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-800 text-center">
+                <a href="history.html" class="text-purple-400 hover:text-purple-300 text-sm font-medium">View All Projects</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
+                <h2 class="text-xl font-bold mb-4">Content Types</h2>
+                <div class="h-64">
+                    <canvas id="contentChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
+                <h2 class="text-xl font-bold mb-4">Quick Actions</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <a href="generate.html?type=blog" class="bg-gray-800 hover:bg-gray-700 p-4 rounded-lg flex flex-col items-center justify-center transition">
+                        <div class="w-10 h-10 bg-purple-900/30 rounded-full flex items-center justify-center mb-2">
+                            <i data-feather="edit-2" class="text-purple-400"></i>
+                        </div>
+                        <span class="text-sm font-medium">Blog Post</span>
+                    </a>
+                    <a href="generate.html?type=product" class="bg-gray-800 hover:bg-gray-700 p-4 rounded-lg flex flex-col items-center justify-center transition">
+                        <div class="w-10 h-10 bg-purple-900/30 rounded-full flex items-center justify-center mb-2">
+                            <i data-feather="shopping-bag" class="text-purple-400"></i>
+                        </div>
+                        <span class="text-sm font-medium">Product Desc</span>
+                    </a>
+                    <a href="generate.html?type=seo" class="bg-gray-800 hover:bg-gray-700 p-4 rounded-lg flex flex-col items-center justify-center transition">
+                        <div class="w-10 h-10 bg-purple-900/30 rounded-full flex items-center justify-center mb-2">
+                            <i data-feather="search" class="text-purple-400"></i>
+                        </div>
+                        <span class="text-sm font-medium">SEO Meta</span>
+                    </a>
+                    <a href="generate.html?type=social" class="bg-gray-800 hover:bg-gray-700 p-4 rounded-lg flex flex-col items-center justify-center transition">
+                        <div class="w-10 h-10 bg-purple-900/30 rounded-full flex items-center justify-center mb-2">
+                            <i data-feather="twitter" class="text-purple-400"></i>
+                        </div>
+                        <span class="text-sm font-medium">Social Post</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <script>
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x7c3aed,
+            backgroundColor: 0x0,
+            size: 0.8
+        });
+
+        // Chart.js initialization
+        const ctx = document.getElementById('contentChart');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Blog Posts', 'Product Descriptions', 'SEO Meta', 'Social Media'],
+                datasets: [{
+                    data: [45, 25, 15, 15],
+                    backgroundColor: [
+                        '#8b5cf6',
+                        '#ec4899',
+                        '#6366f1',
+                        '#10b981'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#e5e7eb',
+                            font: {
+                                family: 'sans-serif'
+                            }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        AOS.init();
+        feather.replace();
+    </script>
+</body>
+</html>
